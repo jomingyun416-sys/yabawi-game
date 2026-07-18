@@ -1,0 +1,69 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'>
+<title>야바위 Deluxe</title>
+<style>
+body{background:#0f172a;color:white;font-family:sans-serif;text-align:center}
+#board{position:relative;width:700px;height:280px;margin:30px auto}
+.cup{position:absolute;width:120px;height:150px;background:#8b5a2b;border-radius:0 0 20px 20px;
+line-height:150px;font-size:60px;cursor:pointer;transition:left .7s ease, transform .3s}
+.ball{position:absolute;width:30px;height:30px;background:red;border-radius:50%;top:170px;left:95px}
+</style></head><body>
+<h1>🎩 야바위 Deluxe</h1>
+<button onclick="startGame()">시작</button>
+<div id="msg">시작 버튼을 누르세요</div>
+<div id="board">
+<div id="ball" class="ball"></div>
+<div class="cup" id="c0">🥤</div>
+<div class="cup" id="c1">🥤</div>
+<div class="cup" id="c2">🥤</div>
+</div>
+<script>
+const cups=[c0,c1,c2];
+let pos=[50,290,530];
+let ballCup=1;
+let playing=false;
+
+function draw(){
+ cups.forEach((c,i)=>c.style.left=pos[i]+'px');
+ ball.style.left=(pos[ballCup]+45)+'px';
+}
+draw();
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+async function startGame(){
+ playing=false;
+ ballCup=Math.floor(Math.random()*3);
+ draw();
+ msg.textContent='공 위치를 기억하세요!';
+ ball.style.display='block';
+ await sleep(1500);
+
+ ball.style.display='none';
+ msg.textContent='섞는 중...';
+
+ for(let i=0;i<12;i++){
+   let a=Math.floor(Math.random()*3);
+   let b=Math.floor(Math.random()*3);
+   if(a===b){i--;continue;}
+   [pos[a],pos[b]]=[pos[b],pos[a]];
+   if(ballCup===a) ballCup=b;
+   else if(ballCup===b) ballCup=a;
+   draw();
+   await sleep(750);
+ }
+
+ msg.textContent='컵을 선택하세요!';
+ playing=true;
+}
+
+cups.forEach((cup,index)=>{
+ cup.onclick=()=>{
+   if(!playing) return;
+   playing=false;
+   ball.style.display='block';
+   draw();
+   if(index===ballCup) msg.textContent='🎉 정답!';
+   else msg.textContent='❌ 틀렸음!';
+ }
+});
+</script></body></html>
